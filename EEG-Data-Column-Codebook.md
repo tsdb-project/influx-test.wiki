@@ -1,8 +1,25 @@
 ##### 0. General Info
 
-EEG measures brain activity and is typically recorded at 256Hz from 22 electrodes adhered to standard positions on a patient’s scalp. The data stored in our database is a preprocessed version of these 256Hz data. Various mathematical procedures have been applied to the 256Hz data and eventually generate a total of `6037` columns `1Hz` data. All the columns generally falls in to one of the 12 categories introduced later. 
+EEG measures brain activity and is typically recorded at 256Hz from 22 electrodes adhered to standard positions on a patient’s scalp. The data stored in our database is a preprocessed version of these 256Hz data. Various mathematical procedures have been applied to the 256Hz data and eventually generate a total of `6037` columns `1Hz` data. This codebook explains the clinical and mathematical meaning of each column. We expect that researchers in the field of data analytics and machine learning would find this document especially helpful in tasks such as feature extraction and correlation exploration. 
 
-The column names in the database is encoded into a form of `Ix_y`, where `I` is the prefix letter, followed by two integers `x` and `y` with an underscore between them. This codebook explains the clinical and mathematical meaning of each column. We expect that researchers in the field of data analytics and machine learning would find this document especially helpful in tasks such as feature extraction and correlation exploration. 
+
+The column names in the database is encoded into a form of `Ix_y`, where `I` is the prefix letter, followed by two integers `x` and `y` with an underscore between them. All the columns generally falls into one of the 13 categories introduced later. The `x` values, ranging from 1 to 270, encodes the measurement categories as the following table.
+
+x|measurement
+-----|-----
+1|Artifact Intensity
+2|Electrode Signal Quality
+3|Seizure Probability
+4 - 42|FFT (Fast Fourier Transformation) Spectrogram
+43 - 81|aEEG
+82 - 120|Peak Envelope, 0 - 25 Hz
+121 - 159|Rhythmicity Spectrogram
+160 - 171|Asymmetry EASI/REASI
+172 - 176|Relative Asymmetry Spectrogram
+177 - 191|Spikes
+192 - 230|Suppression Ratio
+231 - 269|aEEG+ (0.16 - 25Hz) (LFF 1 sec, HFF 25 Hz, custom (off))
+270|Time
 
 ##### 1. Artifact Intensity
 - `x = 1`
