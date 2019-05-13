@@ -1,7 +1,19 @@
+### EEG Data Codebook
+
 ##### 0. General Info
+##### 0a. Cohort and patient meta-data
+Data are derived from a cohort of patients resuscitated from sudden cardiac arrest at a single center.  Cardiac arrest is the most common cause of death in high-income nations, including the United States, and reflects abrupt cessation of blood flow and effective cardiac contraction.  It may result from more than one `etiology`, including heart attack, cardiac arrhythmia, trauma, respiratory failure or drug overdose. It commonly occurs out-of-hospital (`oohca`), but may also occur in-hospital. By convention, cardiac arrest occurring in the emergency department (`edarrest`) is considered an out-of-hospital arrest.  A majority of patients at our center are transferred (`transfer`) from other hospitals.  For this reason, initial details about their arrest are sometimes a bit fuzzy. Often, some prognostic features like their initial rhythm (`rhythm`) are known, but other details such as their total duration of cardiopulmonary resuscitation (`duration`), whether they received lay-person CPR after they collapsed (`bystander_cpr`) or whether their collapse was witnessed (`witnessed`) are less well defined.  Some of these characteristics (e.g., `bystander_cpr` and `witnessed`) are only relevant to arrests occurring outside the hospital and emergency department. For the same reason, the exact time of the collapse (`arresttime`) may be missing, but we can usually ascertain the overall date of the arrest (`arrestdate`)  Our database includes branching logic, so when values are irrelevant they are blank.  When categorical variables are unknown, that category is selected. When continuous variables are unknown they take on a value of -1.
 
-EEG measures brain activity and is typically recorded at 256Hz from 22 electrodes adhered to standard positions on a patient’s scalp. The data stored in our database is a preprocessed version of these 256Hz data. Various mathematical procedures have been applied to the 256Hz data and eventually generate a total of `6037` columns `1Hz` data. This codebook explains the clinical and mathematical meaning of each column. We expect that researchers in the field of data analytics and machine learning would find this document especially helpful in tasks such as feature extraction and correlation exploration. 
+When patients arrive to the hospital, they typically have several initial prognostic assessments.  An initial examination by a physician is summarized as a 4-level ordinal illness severity score (`ca_type`) ([https://www.ncbi.nlm.nih.gov/pubmed/25636896](https://www.ncbi.nlm.nih.gov/pubmed/25636896)).  Type I patients are awake, rarely undergo EEG monitoring, and are typically excluded from by researchers interested in this data set. A CT scan of the brain is often performed as well.  We extract certain features from this CT scan, most notably the ratio of grey matter to white matter density (`gwr`), which is strongly associated with outcome (>= 1.4 is normal, lower is worse).
 
+Thereafter, patients are admitted to the intensive care unit, where electroencephalographic monitoring begins (`eeg`).  Although it is started as soon as possible, in reality this occurs on average 8-12 hours after the initial collapse.  Monitoring continues for hours to days, and is typically discontinued when either: 1) a patient awakens from coma; 2) a patient dies or shows convincing signs of irrecoverable injury; 3) one to two days pass with no useful information obtained from monitoring; or 4) another patient needs the monitoring device (they are a limited resource).  Thus, duration of monitoring is not at random with respect to the clinical setting, but the reason to discontinue observation is not straight forward.
+
+Major outcomes of interest in the data set are survival to hospital discharge (`surv`), awakening from coma while in the hospital (`follow_com`), and proximate cause of death (`death_cat`). The former two we have typically combined into a composite binary outcome of "awake and alive at hospital discharge" since patients can often be kept alive indefinitely with aggressive life support even if they have no chance to recover.  The latter bears some special consideration.  Patients may suffer severe multiple-system organ failure after cardiac arrest and die from events that may or may not be captured in measures of brain activity (e.g., an awake patient with intact brain may suffer a second cardiac arrest).  They may also have care withdrawn for reasons that may or may not be related to brain injury (e.g., the elderly patient with a living will who never wanted care in the intensive care unit for any reason).  They may progress to brain death (devastating brain injury, but typically easy to identify early on).  Finally, they may have care withdrawn for perceived poor neurological prognosis.  These patients invariably will die, but some might have recovered in the counterfactual where care had been continued.  Thus, the ground truth value for `surv` is often never observed.  In all cases but brain death, prognostic signals may correctly suggest recovery potential despite an observed death. Similarly, algorithms trained to predict prognosis in this cohort must account for these factors to avoid learning to be excessively pessimistic.
+
+##### 0b. Time series data
+(Electroencephalography) EEG measures brain activity. Raw waveform data reflect the voltage difference between an electrode adhered to the patient's scalp and some reference (typically either an adjacent electrode or a common average of all the other electrodes).  Electrodes are adhered in standard positions, according to the 10-20 International System of electrode placement ([10–20 system (EEG)](https://en.wikipedia.org/wiki/10%E2%80%9320_system_(EEG))). At our hospital, data are typically recorded at 256Hz from 22 electrodes. The data currently stored in our database are features that have been extracted from these waveform data. 
+
+We used [Persyst](https://www.persyst.com/) to perform signal processing using various mathematical algorithms.  Persyst also has algorithms for artifact detection and rejection, and all features have been generated in two forms: with and without artifact rejection applied.  These artifacts include both physiological artifacts (e.g., electromyographic (EMG) artifact from muscle activity and shivering) and non-physiological artifacts (e.g., 60Hz interference from ambient alternating current electrical devices). A total of `6037` columns containing data at a frequency of `1Hz` are generated from this signal processing (with a second set of `6037` generated with artifact rejection). Each column represents a feature; column names are identical for data generated with and without artifact rejection. We tag the data with `AR` and `NoAR` for these two method of generation of data, respectively. When data is exported from the database into CSV files, the default setting is to export the `AR` version. The user can choose between the two forms before exporting from the user interface. This codebook explains the clinical and mathematical meaning of each column. We expect that researchers in the field of data analytics and machine learning would find this document especially helpful in tasks such as feature extraction and correlation exploration. 
 
 The column names in the database is encoded into a form of `Ix_y`, where `I` is the prefix letter, followed by two integers `x` and `y` with an underscore between them. All the columns generally falls into one of the 13 categories introduced later. The `x` values, ranging from 1 to 270, encodes the measurement categories as the following table.
 
@@ -21,21 +33,22 @@ x|measurement
 231 - 269|aEEG+ (0.16 - 25Hz) (LFF 1 sec, HFF 25 Hz, custom (off))
 270|Time
 
+
 ##### 1. Artifact Intensity
 - `x = 1`
 - `y = [1, 3]`
-- There are 3 columns in this category, each of which is ***#NEEDS EXPLANATION#***
+- There are 3 columns in this category, each of which is a physiological artifact.  Muscle (EMG) typically reflects shivering, and may be a clinically useful measure of illness severity. It does not reflect brain activity, however.  Vertical and lateral eye movements are generated by the electrical potential of the retina as it moves in the head.
 
-    y|measure|
-    ------|-----|
-    1|Muscle|
-    2|V-Eye|
-    3|L-Eye|
+y|measure
+------|-----
+1|Muscle
+2|V-Eye
+3|L-Eye
 
 ##### 2. Electrode Signal Quality
 - `x = 2`
 - `y = [1, 24]`
-- There are 24 columns in this category, each of which is the signal quality of the specific electrode. 
+- There are 24 columns in this category, each of which is the signal quality of the specific electrode.  When the electrical contact between the electrode and the scalp is disrupted, the signal quality deteriorates and data from that electrode should be questioned.  In the artifact-rejected time series, signals from low-quality electrodes are exported as N/A. 
 
     y|electrode|y|electrode|y|electrode
     ------|-----|------|-----|------|-----
@@ -48,21 +61,24 @@ x|measurement
     7|C3|15|T6|23|T2
     8|P3|16|O2|24|Ref
 
-- The range of the values: `[0,1]` ***#NEEDS CONFIRMATION#***
+- The range of the values: `[0,1]`
 
 
 ##### 3. Seizure Probability
 - `x = 3`
 - `y = 1`
-- There is only one column in this category, which is the seizure probability computed by the ***#NEEDS EXPLANATION#***
+- There is only one column in this category.  [Persyst](https://www.persyst.com/) uses an artificial neural network trained on annotated EEGs to estimate the probability of seizure at any given time from the entire EEG signal.  NOTE, this algorithm was trained on EEGs obtained in epilepsy patients, a fundamentally different patient population. Thus, the sensitivity and specificity of this feature with regards to a clinical gold standard (expert interpretation) is believed to be poor in this dataset.
 
 ##### 4. FFT (Fast Fourier Transformation) Spectrogram
 - `x = [4, 42]`
 - `y = [1, 40]`
+
+- Different EEG frequencies have different meanings.  For example, alpha frequencies (8-13Hz) are typical of awake patients. Beta frequencies (13-20Hz) are typically generated by healthy brain under the influence of sedative medications. Slower frequencies (delta (0-4Hz) and theta (4-8Hz) are generated by a brain with some injury or dysfunction). In addition to the instantaneous frequency, variability in the bandpass filtered spectral power may have meaning. For example, alpha variability (see, for example, [https://www.ncbi.nlm.nih.gov/pubmed/12134937](https://www.ncbi.nlm.nih.gov/pubmed/12134937)) is a favorable prognostic sign after acute brain injury.
+
 - There are three different subcategories for FFT spectrogram values, encoded into the `x` values. 
     - `I4_y` and `I5_y` are the mean values of all the electrodes in the left and right hemisphere, respectively.
-    - `I6_y` to `I24_y` are the mean value voltage difference of a single electrode against all other 17 electrodes.
-    - `I25_y ` to `I42_y` are the voltage difference of two adjacent electrodes.
+    - `I6_y` to `I24_y` are the mean value voltage difference of a single electrode against all other 17 electrodes (common reference average).
+    - `I25_y ` to `I42_y` are the voltage difference of two adjacent electrodes (longitudinal bipolar montage).
 
     x| electrode |x| electrode |x| electrode
     ------|-----|------|-----|------|-----
@@ -88,7 +104,7 @@ x|measurement
     |||23|F7-Av17|42|FP1-F7
     |||24|Fp1-Av17||
 
-- The `y` values encode the different frequency range of the FFT spectrogram. The frequency ranges from `0Hz` to `0.5Hz` on `y = 1`, increasing in a step of `0.5Hz` for each increment of `y`. 
+- The `y` values encode the different frequency range of the FFT spectrogram. The frequency ranges from `0Hz` to `0.5Hz` on `y = 1`, increasing in a step of `0.5Hz` for each increment of `y` from 0Hz to 20Hz. 
 
     y|freq.|y|freq.|y|freq.|y|freq.
     ------|-----|------|-----|------|-----|------|-----
@@ -106,6 +122,10 @@ x|measurement
 ##### 5. aEEG
 - `x = [43, 81]`
 - `y = [1, 5]`
+
+- Amplitude-integrated EEG (aEEG) is one way of describing the overall EEG amplitude.  Very low amplitude EEGs are a sign of injury or dysfunction. Similarly, extremely high amplitude EEGs may also be abnormal (for example, representing seizure activity). Importantly, more complex patterns within this feature may also be highly useful.  For example, a pattern of alternating flat EEG and abrupt bursts of extremely high amplitude activity is a sign of particularly severe brain injury (burst suppression with identical bursts, see, for example https://www.ncbi.nlm.nih.gov/pmc/articles/PMC4982787/) compared to alternating flat and lower (normal) amplitude activity that is common and reversible (burst suppression).
+- For historical reasons, aEEG filters out slow activity (< 1Hz) because this is uncommon in healthy brains.  In cardiac arrest, frequencies from 0-1Hz are more common and may have greater clinical meaning, making the aEEG estimate of amplitude potentially troublesome. Other amplitude measures may be more useful (see below: peak envelope; aEEG+)
+
 - There are three different subcategories for aEEG values, encoded into the `x` values. 
     - `I43_y` and `I44_y` are the mean values of all the electrodes in the left and right hemisphere, respectively.
     - `I45_y` to `I63_y` are the mean value voltage difference of a single electrode against all other 17 electrodes.
@@ -146,6 +166,7 @@ x|measurement
 ##### 6. Peak Envelope, 0 - 25 Hz
 - `x = [82, 120]`
 - `y = 1`
+- This is another peak-to-peak based measure of EEG amplitude, calculated differently than aEEG but summarizing the same general feature.  Note the frequency range (0-25Hz), which is more inclusive of both faster and slower frequencies than aEEG.
 - There are three different subcategories for peak envelope power values in the range of 0 - 25Hz, encoded into the `x` values. 
     - `I82_y` and `I83_y` are the mean values of all the electrodes in the left and right hemisphere, respectively.
     - `I84_y` to `I102_y` are the mean value voltage difference of a single electrode against all other 17 electrodes.
@@ -177,6 +198,7 @@ x|measurement
 ##### 7. Rhythmicity Spectrogram
 - `x = [121, 159]`
 - `y = [1, 97]`
+- Rhythmicity develops for complex reasons in the brain, but generally speaking very rhythmic activity is a sign of brain dysfunction or injury.
 - There are three different subcategories for rhythmicity spectrogram values, encoded into the `x` values. 
     - `I121_y` and `I122_y` are the mean values of all the electrodes in the left and right hemisphere, respectively.
     - `I123_y` to `I141_y` are the mean value voltage difference of a single electrode against all other 17 electrodes.
@@ -203,7 +225,7 @@ x|measurement
     |||139|T3-Av17|158|F7-T3
     |||140|F7-Av17|159|FP1-F7
     |||141|Fp1-Av17|||
-- The `y` values encode the different frequency range of the rhythmicity spectrogram. The frequency range of 0 - 20Hz were separated into 97 intervals with unequal interval lengths. ***#POSSIBLE EXPLANATION ON INEQUALITY OF INTERVAL LENGTH#***
+- The `y` values encode the different frequency range of the rhythmicity spectrogram. The frequency range of 0 - 20Hz were separated into 97 intervals.  Bin length is defined according to a square root scale such that bin length is uneven in a linear scale.  This is done because rhythmicity is typically more common in slower frequencies.
 
     y|freq.|y|freq.|y|freq.|y|freq.
     ------|-----|------|-----|------|-----|------|-----
@@ -236,6 +258,8 @@ x|measurement
 ##### 8. Asymmetry EASI/REASI
 - `x = [160, 171]`
 - `y = 1`
+
+- Absolute and relative asymmetry indices summarize a composite of regional variations in EEG signal compared to the rest of the brain.  Some asymmetry is normal (for example, a healthy brain will have a more prominent EEG posteriorly (a "posterior dominant rhythm") in the 6-14Hz range)  Other changes in asymmetry index may reflect brain injury (for example, loss of the posterior dominant rhythm).
 - The `x` values encode multiple information pieces, including the index type, frequency interval and the location of the brain.
 
     x|index type|freq.|location
@@ -283,9 +307,11 @@ x|measurement
     9|5 - 5.5 Hz|19|10 - 10.5 Hz|29|15 - 15.5 Hz||
     10|5.5 - 6 Hz|20|10.5 - 11 Hz|30|15.5 - 16 Hz||
 
-##### 10. Spike
+##### 10. Spikes
 - `x = [177, 191]`
 - `y = 1`
+
+- Epileptiform discharges ("spikes") are a sign of irritated brain. These discharges may be generalized or focal. Higher frequencies and more diffuse spikes are a sign of more severe brain injury.
 - Each of the `x` encodes a measurement method for the spike values.
 
     x|measurement
@@ -311,11 +337,12 @@ x|measurement
 ##### 11. Suppression Ratio
 - `x = [192, 230]`
 - `y = 1`
+
+- Suppression ratio is calculated as a 10 second summary, and reflects the proportion of that window that falls below a threshold voltage value of 2uV (suppression) compared to that which falls above the threshold.  More suppressed EEG is a sign of more severe dysfunction or injury.  Many EEGs are initially quite suppressed, and failure to recover is a particularly ominous sign (https://www.ncbi.nlm.nih.gov/pubmed/27033709).
 - There are three different subcategories for suppression ratio values, encoded into the `x` values. 
     - `I192_y` and `I193_y` are the mean values of all the electrodes in the left and right hemisphere, respectively.
     - `I194_y` to `I212_y` are the mean value voltage difference of a single electrode against all other 17 electrodes.
     - `I213_y ` to `I230_y` are the voltage difference of two adjacent electrodes.
-
 
     x| electrode |x| electrode |x| electrode
     ------|-----|------|-----|------|-----
@@ -343,6 +370,8 @@ x|measurement
 ##### 12. aEEG+ (0.16 - 25Hz) (LFF 1 sec, HFF 25 Hz, custom (off))
 - `x = [231, 269]`
 - `y = [1, 5]`
+
+- As above (aEEG) but with a broader frequency range to capture lower frequency activity (0.16 - 1Hz)
 - There are three different subcategories for aEEG+ values, encoded into the `x` values. 
     - `I231_y` and `I232_y` are the mean values of all the electrodes in the left and right hemisphere, respectively.
     - `I233_y` to `I251_y` are the mean value voltage difference of a single electrode against all other 17 electrodes.
