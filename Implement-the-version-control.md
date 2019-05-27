@@ -15,14 +15,18 @@ status No. | explanation
 
 There is another column in csv_file called the timestamp which is used to record the latest altered time.
 
-The csv_log table is used to save every action about the csv_file table. The following table shows the columns and explaination.
+The csv_log table is used to save every action about the csv_file table. The following table shows the columns and explanation.
 
-column name|explaination
+column name|explanation
 ----------------------|----------------
-id|the auto increamental primary key
-status| the status of this csv file when it is recorded in this log
-activity| the action of the manager for this file(0 not handled,1 conformed,2 canceled)
-timestamp| the time 
+id|the auto incremental primary key
+status| the status of this CSV file when it is recorded in this log
+activity| the action of the manager for this file(0 not handled,1 confirmed,2 canceled)
+timestamp| the time of this action
+filename| name of this file
+starttime| record start time
+endtime| record end time
+
 ## Code running process
 Import a new csv file:
 
