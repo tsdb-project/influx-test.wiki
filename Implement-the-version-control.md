@@ -21,7 +21,7 @@ column name|explanation
 ----------------------|----------------
 id|the auto incremental primary key
 status| the status of this CSV file when it is recorded in this log
-activity| the action of the manager for this file(0 not handled,1 confirmed,2 canceled)
+activity| the action of the manager for this file(0: not handled,1: confirmed,2: canceled)
 timestamp| the time of this action
 filename| name of this file
 starttime| record start time
@@ -34,7 +34,7 @@ Import a new csv file:
 st=>start: import
 e=>end
 op1=>operation: import it into development database
-op2=>operation: add the summary of this file into csv_file and set status as 2
+op2=>operation: add this file into csv_file and set status as 2
 op3=>operation: add log (status=2,activity=0)
 st->op1->op2->op3->e
 ```
@@ -44,7 +44,7 @@ delete a csv file:
 ```flow
 st=>start: delete
 e=>end
-op1=>operation: add the summary of this file into csv_file and set status as 1
+op1=>operation: change the status of this file as 1
 op2=>operation: add log (status=1,activity=0)
 st->op1->op2->e
 ```
@@ -52,7 +52,7 @@ st->op1->op2->e
 conform an import:
 
 ```flow
-st=>start: conform 
+st=>start: conform import
 e=>end
 op1=>operation: select the file from development influx database
 op2=>operation: add this file into the stable database
@@ -65,32 +65,31 @@ st->op1->op2->op3->op4->op5->e
 cancel an import:
 
 ```flow
-st=>start: cancel
+st=>start: cancel import
 e=>end
-op1=>operation: select the file from development influx database
-op2=>operation: delete this file from the development influx database
-op3=>operation: delete this record from the csv_file table 
-op4=>operation: add log (status=2,activity=2)
-st->op1->op2->op3->op4->e
+op1=>operation: delete this file from the development influx database
+op2=>operation: delete this record from the csv_file table 
+op3=>operation: add log (status=2,activity=2)
+st->op1->op2->op3->e
 ```
 
 conform a delete:
 
 ```flow
-st=>start: delete
+st=>start: conform delete
 e=>end
 op1=>operation: delete this record from the csv_file table
 op2=>operation: delete this csv file from stable influx database
-op3=>operation: add log(status=1,activity=1)
+op3=>operation: add log (status=1,activity=1)
 st->op1->op2->op3->e
 ```
 
 cancel a delete:
 
 ```flow
-st=>start: cancel
+st=>start: cancel delete
 e=>end
 op1=>operation: change the status of this file to 0 from the csv_file
-op2=>operation: add log(status=1,activity=1)
+op2=>operation: add log (status=1,activity=2)
 st->op1->op2->e
 ```
