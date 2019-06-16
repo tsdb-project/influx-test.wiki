@@ -4,11 +4,11 @@ There are several timestamps used in this system such as the timestamp of every 
 
 #### Timestamp of EEG record
 
-The timestamp of EEG record is a long integer which represents UTC time in the CSV file. It is saved as UTC time in both MySQL and Influx database. When it is shown on the frontend, it would be transformed into ET (Eastern Time). It would also be transformed to ET for export.
+The timestamp of EEG record is a long integer which represents UTC time in the CSV file. It is saved as UTC time in both MySQL and Influx database. When it is shown on the frontend, it would be transformed into ET (Eastern Time). It would also be transformed into ET for export.
 
 #### Test time of each CSV file
 
-The test time of each CSV file which is also called as header time is eastern time. It is the time when this CSV file is created. Generally, the time difference between the header time and the timestamp of the first EEG record should not longer than an hour.
+The test time of each CSV file which is also called as header time is eastern time. It is the time when this CSV file is created. Generally, the time difference between the header time and the timestamp of the first EEG record should not be longer than an hour.
 
 #### Arrest time of each patient
 
