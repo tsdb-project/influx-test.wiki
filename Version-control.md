@@ -1,8 +1,8 @@
-#### Version control 
+### Version control 
 
 In order to make sure that users can access the same data from the database, the version control system is developed. Users can select a different version of the database and get different output. Even the database is upgraded, users can still get the same data from the old version.
 
-##### Design
+#### Design
 
 There are three different kinds of data in the database, the EEG data which is imported through .csv files, the patient data which includes basic information about each patient and the medication data which includes medication records of each patient. In order to achieve the version control system. New tags are added into different tables.
 
