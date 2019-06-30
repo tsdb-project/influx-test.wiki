@@ -16,5 +16,10 @@ For patient data, since old patient records would not be deleted, only one tag c
 
 For medication records, they are the same as patient data, one tag called version is enough.
 
+#### Export function
 
+Since it is hard to add a new column in influxDB, filenames in MySQL are used to implement version control in influxDB. For every export job, filenames which can be used for this version would be got. When generating the influxDB query, filenames would be added to the where clause. In this way, users would get different export from different versions of the database.
 
+#### Import function
+
+Since the filename is used as a key to find data in influxDB, it is important to make sure that the same file cannot have the same name in different versions of the database. For example, file "PUH-2010-001_ar.csv" is detected to be wrong after version 1 published. The administrator can delete it and reimport a correct one for future versions. In this situation, the system would add a version number before this filename to distinguish the file for version 1 and version 2. The name of this file in version 2 would be "V2_PUH-2010-001_ar.csv". On the other hand, if a file is detected to be not complete after published, the administrator cannot import the rest part with the same filename directly, the system would not allow this. The administrator should delete the file and then reimport the complete file. 
