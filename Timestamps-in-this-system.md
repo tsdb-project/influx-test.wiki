@@ -4,7 +4,7 @@ There are several timestamps used in this system such as the timestamp of every 
 
 #### Timestamp of EEG record
 
-The timestamp of EEG record is a long integer which represents UTC time in the CSV file. It is saved as UTC time in both MySQL and Influx database. When it is shown on the frontend, it would be transformed into ET (Eastern Time). It would also be transformed into ET for export.
+The timestamp of EEG record is an series number which represents UTC time in the CSV file，the integer part represent the number of days after 1899/12/30, and the decimal part represent the proportion of the time in a day, you can change the format of cells in excel to see the actual timestamp. It is saved as UTC time in both MySQL and Influx database. When it is shown on the frontend, it would be transformed into ET (Eastern Time). It would also be transformed into ET for export.
 
 #### Test time of each CSV file
 
