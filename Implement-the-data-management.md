@@ -1,5 +1,3 @@
-# Implement the version control
-
 In the Brainflux system, we need to import new data or correct wrong data. While we do the alternation, users should still be able to export data from the database.
 
 In order to achieve this need, we designed a version control system. There are a development influx database and a stable influx database in the system. Every change will be done on the development database and every export will be done on the stable database. After finish the alternation, the manager should publish it. The development database would be merged into the stable database.
